@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitor IoT de Temperaturas</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glow-on { box-shadow: 0 0 20px #38bdf8; border-color: #38bdf8; }
+    </style>
+</head>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+
+<div class="fixed inset-0 bg-slate-900/80 pointer-events-none"></div>
+
+<div class="relative z-10 max-w-md mx-auto p-4 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="flex justify-between items-center py-6">
+        <h1 class="text-2xl font-bold text-cyan-300">Temperaturas IoT</h1>
+        <button onclick="openConfig()" class="p-2 rounded-full bg-slate-800 border border-slate-600">
+            <i data-lucide="settings" class="w-5 h-5 text-slate-300"></i>
+        </button>
+    </header>
+
+    <!-- Estado conexión -->
+    <div id="statusIndicator"
+         class="mb-8 flex items-center gap-3 bg-red-500/10 border border-red-500/20 p-3 rounded-lg">
+        <span class="h-3 w-3 rounded-full bg-red-500"></span>
+        <span class="text-sm font-medium text-red-400">Desconectado</span>
+    </div>
+
+    <!-- TARJETAS DE TEMPERATURA -->
+    <main class="space-y-6 flex-grow">
+
+        <!-- Sensor 1 -->
+        <div class="glass-panel p-6 rounded-2xl" id="card1">
+            <div class="flex justify-between items-center mb-4">
+                <div>
+                    <h2 class="text-xl font-semibold">Sensor 1</h2>
+                    <span class="text-xs text-slate-400 font-mono">/sensores/temp1</span>
+                </div>
+                <i data-lucide="thermometer-snowflake" id="icon1" class="w-8 h-8 text-slate-500"></i>
+            </div>
+            <p class="text-4xl font-bold text-cyan-300" id="t1">-- °C</p>
+        </div>
+
+        <!-- Sensor 2 -->
+        <div class="glass-panel p-6 rounded-2xl" id="card2">
+            <div class="flex justify-between items-center mb-4">
+                <div>
+                    <h2 class="text-xl font-semibold">Sensor 2</h2>
+                    <span class="text-xs text-slate-400 font-mono">/sensores/temp2</span>
+                </div>
+                <i data-lucide="thermometer" id="icon2" class="w-8 h-8 text-slate-500"></i>
+            </div>
+            <p class="text-4xl font-bold text-cyan-300" id="t2">-- °C</p>
+        </div>
+
+        <!-- Sensor 3 -->
+        <div class="glass-panel p-6 rounded-2xl" id="card3">
+            <div class="flex justify-between items-center mb-4">
+                <div>
+                    <h2 class="text-xl font-semibold">Sensor 3</h2>
+                    <span class="text-xs text-slate-400 font-mono">/sensores/temp3</span>
+                </div>
+                <i data-lucide="thermometer-sun" id="icon3" class="w-8 h-8 text-slate-500"></i>
+            </div>
+            <p class="text-4xl font-bold text-cyan-300" id="t3">-- °C</p>
+        </div>
+
+        <!-- Sensor 4 -->
+        <div class="glass-panel p-6 rounded-2xl" id="card4">
+            <div class="flex justify-between items-center mb-4">
+                <div>
+                    <h2 class="text-xl font-semibold">Sensor 4</h2>
+                    <span class="text-xs text-slate-400 font-mono">/sensores/temp4</span>
+                </div>
+                <i data-lucide="thermometer" id="icon4" class="w-8 h-8 text-slate-500"></i>
+            </div>
+            <p class="text-4xl font-bold text-cyan-300" id="t4">-- °C</p>
+        </div>
+
+        <!-- Temperatura Promedio -->
+        <div class="glass-panel p-6 rounded-2xl border border-cyan-500/40">
+            <h2 class="text-xl font-semibold">Promedio General</h2>
+            <p class="text-5xl font-bold text-emerald-400 mt-4" id="promedio">-- °C</p>
+        </div>
+
+        <!-- Analógica -->
+        <div class="glass-panel p-6 rounded-2xl">
+            <h2 class="text-xl font-semibold">Temperatura Analógica</h2>
+            <p class="text-4xl font-bold text-amber-300 mt-4" id="analog">--</p>
+        </div>
+
+    </main>
+
+    <footer class="mt-8 text-center text-xs text-slate-500 font-mono">
+        IST Vida Nueva - Investigación
+    </footer>
+
+</div>
+
+
+<!-- MODAL CONFIG -->
+<div id="configModal"
+     class="fixed inset-0 z-50 items-center justify-center bg-black/80 hidden">
+    <div class="bg-slate-900 border border-slate-700 p-6 rounded-2xl w-11/12 max-w-md">
+        <h3 class="text-xl font-bold mb-4">Configurar Firebase</h3>
+
+        <label class="text-xs font-bold text-slate-500">API KEY</label>
+        <input id="apiKeyInput" class="w-full p-2 my-2 bg-slate-800 rounded">
+
+        <label class="text-xs font-bold text-slate-500">DB URL</label>
+        <input id="dbUrlInput" class="w-full p-2 my-2 bg-slate-800 rounded">
+
+        <button onclick="saveConfig()" class="w-full mt-4 bg-blue-600 p-3 rounded-xl">
+            Guardar y Conectar
+        </button>
+        <button onclick="closeConfig()" class="w-full mt-2 text-slate-400">Cancelar</button>
+    </div>
+</div>
+
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    let app, db;
+
+    window.openConfig = () => document.getElementById("configModal").classList.remove("hidden");
+    window.closeConfig = () => document.getElementById("configModal").classList.add("hidden");
+
+    window.saveConfig = () => {
+        const apiKey = apiKeyInput.value.trim();
+        const dbUrl = dbUrlInput.value.trim();
+
+        localStorage.setItem('key', apiKey);
+        localStorage.setItem('url', dbUrl);
+        initFirebase(apiKey, dbUrl);
+        closeConfig();
+    };
+
+    function updateCard(cardId, valueEl, value) {
+        const card = document.getElementById(cardId);
+        const label = document.getElementById(valueEl);
+
+        label.textContent = value ? value + " °C" : "--";
+
+        if(value) card.classList.add("glow-on");
+        else card.classList.remove("glow-on");
+    }
+
+    function initFirebase(apiKey, databaseURL) {
+        const firebaseConfig = { apiKey, databaseURL };
+        app = initializeApp(firebaseConfig);
+        db = getDatabase(app);
+
+        const sensoresRef = ref(db, "sensores");
+
+        onValue(sensoresRef, snap => {
+            updateStatusUI(true);
+            const d = snap.val();
+
+            if(!d) return;
+
+            updateCard("card1", "t1", d.temp1);
+            updateCard("card2", "t2", d.temp2);
+            updateCard("card3", "t3", d.temp3);
+            updateCard("card4", "t4", d.temp4);
+
+            document.getElementById("promedio").textContent = d.promedio + " °C";
+            document.getElementById("analog").textContent = d.analógica ?? "--";
+        });
+    }
+
+    function updateStatusUI(ok) {
+        const el = document.getElementById("statusIndicator");
+        if(ok) {
+            el.className = "mb-8 p-3 rounded bg-emerald-500/10 border border-emerald-500/20 flex gap-3";
+            el.innerHTML = `<span class="h-3 w-3 rounded-full bg-emerald-500"></span> Conectado`;
+        } else {
+            el.className = "mb-8 p-3 rounded bg-red-500/10 border border-red-500/20 flex gap-3";
+            el.innerHTML = `<span class="h-3 w-3 rounded-full bg-red-500"></span> Desconectado`;
+        }
+    }
+
+    lucide.createIcons();
+</script>
+
+</body>
+</html>
